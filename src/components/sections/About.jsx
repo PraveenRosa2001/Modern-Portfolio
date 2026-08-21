@@ -43,7 +43,7 @@ export default function About() {
           {/* Left Visual Badge Panel */}
           <div className="lg:col-span-5">
             <Reveal>
-              <GlassCard className="relative p-8 md:p-10 border-violet/20 bg-gradient-to-br from-panel via-panel to-violet/5">
+              <GlassCard className="relative p-8 md:p-1 border-violet/20 bg-gradient-to-br from-panel via-panel to-violet/5">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-12 h-12 rounded-xl bg-violet/10 border border-violet/30 flex items-center justify-center text-violet shadow-[0_0_20px_rgba(124,92,255,0.3)]">
                     <Code2 className="w-6 h-6" />
@@ -53,13 +53,13 @@ export default function About() {
                       Full-Stack Philosophy
                     </h3>
                     <p className="text-xs font-mono text-cyan">
-                      .NET & React Ecosystems
+                     React Ecosystems & .NET 
                     </p>
                   </div>
                 </div>
 
-                <p className="text-muted text-sm leading-relaxed mb-6">
-                  Software isn&apos;t just code — it&apos;s an interconnected ecosystem. I prioritize high-throughput APIs, clean database schemas, and micro-interactions that delight end-users.
+                <p className="text-text/90 text-sm leading-relaxed mb-6 text-justify">
+                  Software isn&apos;t just code - it&apos;s an interconnected ecosystem. I prioritize high-throughput APIs, clean database schemas, and micro-interactions that delight end-users.
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 pt-4 border-t border-panel-brd">
@@ -80,7 +80,7 @@ export default function About() {
           <div className="lg:col-span-7 flex flex-col gap-6">
             {about.paragraphs.map((p, idx) => (
               <Reveal key={idx} delay={idx * 0.15}>
-                <p className="text-text/90 text-base md:text-lg leading-relaxed font-normal">
+                <p className="text-text/90 text-base md:text-lg leading-relaxed font-normal text-justify">
                   {p}
                 </p>
               </Reveal>
@@ -96,7 +96,7 @@ export default function About() {
                 style={{
                   '--stat-accent': stat.color
                 }}
-                className="group relative rounded-card bg-panel border border-panel-brd p-6 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[var(--stat-accent)] hover:shadow-[0_0_30px_rgba(124,92,255,0.15)]"
+                className="group relative rounded-card bg-panel border border-panel-brd p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[var(--stat-accent)] hover:shadow-[0_0_30px_rgba(124,92,255,0.15)]"
               >
                 <div
                   style={{ color: stat.color }}
@@ -104,7 +104,7 @@ export default function About() {
                 >
                   <CountUp end={stat.value} suffix={stat.suffix} />
                 </div>
-                <div className="text-xs sm:text-sm font-mono uppercase tracking-wider text-muted group-hover:text-text transition-colors">
+                <div className="text-xs sm:text-sm font-mono uppercase tracking-wider text-text/90 group-hover:text-text transition-colors">
                   {stat.label}
                 </div>
               </div>
@@ -144,7 +144,7 @@ export default function About() {
                       <h4 className="font-display font-bold text-base text-text mb-2">
                         {item.title}
                       </h4>
-                      <p className="text-muted text-xs md:text-sm leading-relaxed">
+                      <p className="text-text/90 text-xs md:text-sm leading-relaxed text-justify">
                         {item.description}
                       </p>
                     </div>

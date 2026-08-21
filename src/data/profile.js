@@ -9,7 +9,7 @@ export const profileData = {
     'Problem Solver'
   ],
   description:
-    'I build production web and mobile systems across the .NET and JavaScript ecosystems — from database design and REST APIs to responsive React interfaces.',
+    'I build production web and mobile systems across the .NET and JavaScript ecosystems - from database design and REST APIs to responsive React interfaces.',
   status: 'AVAILABLE FOR WORK',
   resumeUrl: '/resume.pdf',
   profileImage: '/profile.jpg',
@@ -22,14 +22,14 @@ export const profileData = {
     ],
     stats: [
       {
-        value: 7,
-        suffix: ' Mo',
-        label: 'Industry Experience',
+        value: 6,
+        suffix: '+',
+        label: 'Months Industry Exp.',
         accent: 'violet',
         color: '#7C5CFF'
       },
       {
-        value: 4,
+        value: 10,
         suffix: '+',
         label: 'Projects Delivered',
         accent: 'cyan',

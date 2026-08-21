@@ -38,9 +38,9 @@ export default function Experience() {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-5 mb-6 border-b border-panel-brd">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="p-1.5 rounded-lg bg-violet/10 border border-violet/30 text-violet">
+                          {/* <span className="p-1.5 rounded-lg bg-violet/10 border border-violet/30 text-violet">
                             <Briefcase className="w-4 h-4" />
-                          </span>
+                          </span> */}
                           <h3 className="text-xl md:text-2xl font-display font-bold text-text">
                             {exp.role}
                           </h3>
@@ -76,11 +76,11 @@ export default function Experience() {
                       {exp.highlights.map((h, hIdx) => (
                         <div key={hIdx} className="flex items-start gap-3">
                           <ChevronRight className="w-4 h-4 text-cyan shrink-0 mt-1" />
-                          <p className="text-sm md:text-base text-text/90 leading-relaxed">
-                            <strong className="font-semibold text-text font-display">
+                          <p className="text-sm md:text-base text-text/90 leading-relaxed text-justify">
+                            <strong className="font-semibold text-text font-display ">
                               {h.title}
                             </strong>{' '}
-                            — {h.text}
+                            - {h.text}
                           </p>
                         </div>
                       ))}
@@ -88,9 +88,9 @@ export default function Experience() {
 
                     {/* Tech Stack Row */}
                     <div>
-                      <div className="text-xs font-mono uppercase tracking-wider text-muted mb-3">
+                      {/* <div className="text-xs font-mono uppercase tracking-wider text-muted mb-3">
                         Technologies Deployed:
-                      </div>
+                      </div> */}
                       <div className="flex flex-wrap gap-2">
                         {exp.tech.map((t) => (
                           <TechTag key={t} name={t} size="sm" />

@@ -179,8 +179,8 @@ export default function Contact() {
                 <h3 className="font-display font-bold text-2xl text-text">
                   Direct Inquiries &amp; Channels
                 </h3>
-                <p className="text-muted text-base leading-relaxed">
-                  Open to software engineering roles and freelance work — email is the fastest way to reach me. Feel free to connect across any of the platforms below:
+                <p className="text-muted text-base leading-relaxed text-justify">
+                  Open to software engineering roles and freelance work - email is the fastest way to reach me. Feel free to connect across any of the platforms below:
                 </p>
               </div>
             </Reveal>
@@ -262,7 +262,7 @@ export default function Contact() {
           {/* Right Column: Working Contact Form */}
           <div className="lg:col-span-7">
             <Reveal delay={0.15}>
-              <GlassCard spotlightColor="rgba(124, 92, 255, 0.18)" className="p-8 md:p-10">
+              <GlassCard spotlightColor="rgba(124, 92, 255, 0.18)" className="p-1 md:p-1">
                 <h3 className="font-display font-bold text-2xl text-text mb-2">
                   Send a Direct Message
                 </h3>

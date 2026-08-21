@@ -46,7 +46,7 @@ export default function Education() {
                     <span>{edu.institution}</span>
                   </div>
 
-                  <p className="text-muted text-xs md:text-sm leading-relaxed mb-6">
+                  <p className="text-text/90 text-xs md:text-sm leading-relaxed mb-6 text-justify">
                     {edu.description}
                   </p>
                 </div>

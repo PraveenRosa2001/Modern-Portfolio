@@ -104,23 +104,9 @@ body {
   animation: blob-float-2 22s ease-in-out infinite alternate;
 }
 
-/* Infinite Marquee Animation */
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  animation: marquee 35s linear infinite;
-  display: flex;
-}
-
 /* Gradient text utilities */
-.text-gradient-brand {
+.text-gradient-brand,
+.gradient-text-static {
   background: var(--grad-brand);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -145,6 +131,54 @@ body {
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
               border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3D Tech Ball Node Styling */
+.tech-skill-item {
+  width: 140px;
+  min-height: 172px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 10px;
+  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid var(--panel-brd);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tech-skill-item:hover {
+  transform: translateY(-6px);
+  border-color: rgba(124, 92, 255, 0.45);
+  box-shadow: 0 0 30px rgba(124, 92, 255, 0.25);
+}
+
+.tech-ball-wrapper {
+  width: 115px;
+  height: 115px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.tech-label {
+  font-size: 11.5px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text);
+  opacity: 0.9;
+  line-height: 1.35;
+  margin-top: 8px;
+  transition: color 0.2s ease;
+}
+
+.tech-skill-item:hover .tech-label {
+  color: var(--cyan);
 }
 
 /* Hairline Section Separator */
@@ -194,7 +228,6 @@ body {
   }
   .animate-blob-1,
   .animate-blob-2,
-  .animate-marquee,
   .animate-spin-slow,
   .animate-float-slow,
   .animate-pulse-slow {

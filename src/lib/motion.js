@@ -1,5 +1,44 @@
 export const customEase = [0.22, 1, 0.36, 1];
 
+export const textVariant = (delay = 0) => {
+  return {
+    hidden: {
+      y: -20,
+      opacity: 0,
+    },
+    show: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: "spring",
+        duration: 1.2,
+        delay: delay,
+      },
+    },
+  };
+};
+
+export const fadeIn = (direction = "up", type = "spring", delay = 0, duration = 0.75) => {
+  return {
+    hidden: {
+      x: direction === "left" ? 40 : direction === "right" ? -40 : 0,
+      y: direction === "up" ? 40 : direction === "down" ? -40 : 0,
+      opacity: 0,
+    },
+    show: {
+      x: 0,
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: type,
+        delay: delay,
+        duration: duration,
+        ease: "easeOut",
+      },
+    },
+  };
+};
+
 export const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
   visible: {
@@ -12,16 +51,25 @@ export const fadeInUp = {
   }
 };
 
-export const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.1,
-      ease: customEase
+export const staggerContainer = (staggerChildren = 0.1, delayChildren = 0) => {
+  return {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: staggerChildren,
+        delayChildren: delayChildren,
+      },
+    },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: staggerChildren,
+        delayChildren: delayChildren,
+        ease: customEase
+      }
     }
-  }
+  };
 };
 
 export const heroWordVariant = {

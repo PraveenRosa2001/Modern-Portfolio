@@ -69,14 +69,14 @@ export default function Navbar({ theme, toggleTheme }) {
           className="group relative flex items-center gap-2 focus-visible:outline-cyan"
           aria-label="Praveen Dilshan Home"
         >
-          <div className="w-10 h-10 rounded-xl bg-panel border border-panel-brd flex items-center justify-center relative overflow-hidden group-hover:border-violet/50 transition-colors">
+          {/* <div className="w-10 h-10 rounded-xl bg-panel border border-panel-brd flex items-center justify-center relative overflow-hidden group-hover:border-violet/50 transition-colors">
             <div className="absolute inset-0 bg-gradient-to-tr from-violet/20 to-cyan/20 opacity-0 group-hover:opacity-100 transition-opacity" />
             <span className="font-display font-extrabold text-lg text-gradient-brand">
               PD
             </span>
-          </div>
-          <span className="hidden sm:inline-block font-display font-bold text-sm tracking-wide text-text group-hover:text-cyan transition-colors">
-            Praveen<span className="text-violet">.dev</span>
+          </div> */}
+          <span className="hidden sm:inline-block font-display font-bold text-xl tracking-wide text-text group-hover:text-cyan transition-colors">
+            Praveen<span className="text-violet">.</span>
           </span>
         </a>
 
@@ -89,9 +89,9 @@ export default function Navbar({ theme, toggleTheme }) {
                 key={link.id}
                 href={`#${link.id}`}
                 onClick={(e) => scrollToSection(e, link.id)}
-                className={`relative px-3.5 py-1.5 text-xs font-mono font-medium uppercase tracking-wider transition-colors duration-200 rounded-pill focus-visible:outline-cyan ${
-                  isActive ? 'text-white' : 'text-muted hover:text-text'
-                }`}
+                className={`relative px-3.5 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-colors duration-200 rounded-pill focus-visible:outline-cyan ${
+  isActive ? 'text-white' : 'text-muted hover:text-text'
+}`}
               >
                 {isActive && (
                   <motion.div
@@ -101,11 +101,18 @@ export default function Navbar({ theme, toggleTheme }) {
                     transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <span className={`text-[10px] opacity-70 ${isActive ? 'text-cyan' : 'text-violet'}`}>
-                    {link.number}.
-                  </span>
-                  {link.name}
+                <span className="relative z-10 text-white flex items-center gap-1.5 text-bold">
+                  {isActive && (
+                    <motion.span
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.2 }}
+                      className="text-[10px] opacity-85 text-cyan font-mono"
+                    >
+                      {link.number}.
+                    </motion.span>
+                  )}
+                  <span>{link.name}</span>
                 </span>
               </a>
             );
@@ -167,10 +174,12 @@ export default function Navbar({ theme, toggleTheme }) {
                     }`}
                   >
                     <span className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-violet font-semibold">
-                        {link.number}
-                      </span>
-                      {link.name}
+                      {isActive && (
+                        <span className="font-mono text-xs text-cyan font-semibold">
+                          {link.number}.
+                        </span>
+                      )}
+                      <span>{link.name}</span>
                     </span>
                     {isActive && (
                       <span className="w-2 h-2 rounded-full bg-cyan shadow-[0_0_8px_#22D3EE]" />

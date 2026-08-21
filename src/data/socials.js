@@ -36,11 +36,11 @@ export const socialLinks = [
 ];
 
 export const navLinks = [
-  { id: 'hero', name: 'Home', number: '01' },
-  { id: 'about', name: 'About', number: '02' },
-  { id: 'skills', name: 'Skills', number: '03' },
-  { id: 'experience', name: 'Experience', number: '04' },
-  { id: 'projects', name: 'Projects', number: '05' },
-  { id: 'education', name: 'Education', number: '06' },
-  { id: 'contact', name: 'Contact', number: '07' }
+  // { id: 'hero', name: 'Home', number: '01' },
+  { id: 'about', name: 'About' },
+  { id: 'skills', name: 'Skills' },
+  { id: 'experience', name: 'Experience' },
+  { id: 'projects', name: 'Projects' },
+  { id: 'education', name: 'Education'},
+  { id: 'contact', name: 'Contact'}
 ];

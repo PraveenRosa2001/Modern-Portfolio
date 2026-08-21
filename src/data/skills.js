@@ -29,6 +29,81 @@ export const skillCategories = [
   }
 ];
 
+export const technologies = [
+  {
+    name: 'HTML 5 & CSS 3',
+    frontIcon: 'HTML5',
+    backIcon: 'CSS3',
+    color: '#E34F26'
+  },
+  {
+    name: 'JavaScript & TypeScript',
+    frontIcon: 'JavaScript',
+    backIcon: 'TypeScript',
+    color: '#F7DF1E'
+  },
+  {
+    name: 'Node.js & React.js',
+    frontIcon: 'React.js',
+    backIcon: 'Node.js',
+    color: '#61DAFB'
+  },
+  {
+    name: 'C# & ASP.NET',
+    frontIcon: 'C#',
+    backIcon: 'ASP.NET',
+    color: '#9B4F96'
+  },
+  {
+    name: '.NET & .NET Core',
+    frontIcon: '.NET Core',
+    backIcon: '.NET',
+    color: '#512BD4'
+  },
+  {
+    name: 'Next.js & React.js',
+    frontIcon: 'Next.js',
+    backIcon: 'React.js',
+    color: '#E5E7EB'
+  },
+  {
+    name: 'MSSQL & MySQL',
+    frontIcon: 'MSSQL',
+    backIcon: 'MySQL',
+    color: '#00758F'
+  },
+  {
+    name: 'REST APIs & GraphQL',
+    frontIcon: 'REST APIs',
+    backIcon: 'GraphQL',
+    color: '#22D3EE'
+  },
+  {
+    name: 'Tailwind CSS & Redux',
+    frontIcon: 'Tailwind CSS',
+    backIcon: 'Redux',
+    color: '#38BDF8'
+  },
+  {
+    name: 'React Native & Flutter',
+    frontIcon: 'React Native',
+    backIcon: 'Flutter',
+    color: '#54C5F8'
+  },
+  {
+    name: 'Oracle & Firebase',
+    frontIcon: 'Oracle',
+    backIcon: 'Firebase',
+    color: '#C74634'
+  },
+  {
+    name: 'Git & GitHub',
+    frontIcon: 'Git',
+    backIcon: 'GitHub',
+    color: '#A855F7'
+  }
+];
+
 export const marqueeSkills = [
   'React.js',
   'C#',

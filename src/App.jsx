@@ -9,6 +9,7 @@ import Experience from './components/sections/Experience';
 import Projects from './components/sections/Projects';
 import Education from './components/sections/Education';
 import Contact from './components/sections/Contact';
+import ScrollToTop from './components/ui/ScrollToTop';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
@@ -34,6 +35,9 @@ export default function App() {
 
       {/* Footer */}
       <Footer />
+
+      {/* Scroll to Top Button */}
+      <ScrollToTop />
     </div>
   );
 }
