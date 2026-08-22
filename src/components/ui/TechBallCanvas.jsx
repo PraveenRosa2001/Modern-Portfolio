@@ -4,52 +4,57 @@ import * as THREE from 'three';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { getTechSvg } from '../../lib/techSvgIcons';
 
-export default function TechBallCanvas({ frontIcon, backIcon, color = '#7C5CFF' }) {
-  const mountRef = useRef(null);
+// Singleton WebGL Master Engine to avoid browser MAX_WEBGL_CONTEXTS limit
+class TechBallEngine {
+  constructor() {
+    this.nodes = new Set();
+    this.isInitialized = false;
+    this.animationFrameId = null;
+    this.clock = new THREE.Clock();
+    this.textureCache = new Map();
+    this.width = 240;
+    this.height = 240;
+  }
 
-  useEffect(() => {
-    const currentMount = mountRef.current;
-    if (!currentMount) return;
+  init() {
+    if (this.isInitialized) return;
+    this.isInitialized = true;
 
-    const width = currentMount.clientWidth || 120;
-    const height = currentMount.clientHeight || 120;
-
-    // Scene, Camera, Renderer
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.z = 3.1;
-
-    const renderer = new THREE.WebGLRenderer({
+    // 1. Single Shared WebGL Renderer
+    this.renderer = new THREE.WebGLRenderer({
       alpha: true,
       antialias: true,
       powerPreference: 'high-performance'
     });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    if (renderer.outputColorSpace) {
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.setSize(this.width, this.height);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    if (this.renderer.outputColorSpace) {
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     }
-    currentMount.appendChild(renderer.domElement);
 
-    // High quality lighting highlighting facets & crystal structure
+    // 2. Shared Scene & Camera
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(45, this.width / this.height, 0.1, 1000);
+    this.camera.position.z = 3.1;
+
+    // 3. Studio Lighting for Crisp 3D Facets
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.8);
-    scene.add(ambientLight);
+    this.scene.add(ambientLight);
 
     const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.5);
     dirLight1.position.set(4, 5, 4);
-    scene.add(dirLight1);
+    this.scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0xa78bfa, 0.8);
+    const dirLight2 = new THREE.DirectionalLight(0xa78bfa, 0.85);
     dirLight2.position.set(-4, -3, -3);
-    scene.add(dirLight2);
+    this.scene.add(dirLight2);
 
-    // Group for rotation and floating
-    const group = new THREE.Group();
-    scene.add(group);
+    // 4. Group & Faceted 3D Icosahedron Mesh
+    this.group = new THREE.Group();
+    this.scene.add(this.group);
 
-    // 1. Faceted Icosahedron Ball (matte white/crystal facets)
-    const geometry = new THREE.IcosahedronGeometry(1.15, 1);
-    const material = new THREE.MeshStandardMaterial({
+    this.geometry = new THREE.IcosahedronGeometry(1.15, 1);
+    this.material = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       roughness: 0.32,
       metalness: 0.08,
@@ -57,46 +62,13 @@ export default function TechBallCanvas({ frontIcon, backIcon, color = '#7C5CFF' 
       polygonOffset: true,
       polygonOffsetFactor: -1
     });
-    const mesh = new THREE.Mesh(geometry, material);
-    group.add(mesh);
+    this.mesh = new THREE.Mesh(this.geometry, this.material);
+    this.group.add(this.mesh);
 
-    // 2. Helper to create decal texture directly from crisp SVG
-    const createDecalTexture = (techName) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      texture.colorSpace = THREE.SRGBColorSpace;
-
-      const svgString = getTechSvg(techName);
-      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-
-      img.onload = () => {
-        ctx.clearRect(0, 0, 512, 512);
-        // Draw icon large across the facet surface
-        ctx.drawImage(img, 24, 24, 464, 464);
-        texture.needsUpdate = true;
-        URL.revokeObjectURL(url);
-      };
-      img.src = url;
-
-      return texture;
-    };
-
-    const frontTexture = createDecalTexture(frontIcon || 'React.js');
-    const backTexture = createDecalTexture(backIcon || frontIcon || 'C#');
-
-    // 3. Project Decals directly onto the icosahedron mesh facets
+    // 5. Decal Projection Geometries & Materials
     const decalScale = new THREE.Vector3(1.48, 1.48, 1.48);
 
-    // Front Decal (projected along +Z)
-    const frontDecalMat = new THREE.MeshStandardMaterial({
-      map: frontTexture,
+    this.frontDecalMat = new THREE.MeshStandardMaterial({
       transparent: true,
       roughness: 0.3,
       metalness: 0.05,
@@ -106,18 +78,16 @@ export default function TechBallCanvas({ frontIcon, backIcon, color = '#7C5CFF' 
       polygonOffset: true,
       polygonOffsetFactor: -8
     });
-    const frontDecalGeo = new DecalGeometry(
-      mesh,
+    this.frontDecalGeo = new DecalGeometry(
+      this.mesh,
       new THREE.Vector3(0, 0, 1.05),
       new THREE.Euler(0, 0, 0),
       decalScale
     );
-    const frontDecalMesh = new THREE.Mesh(frontDecalGeo, frontDecalMat);
-    group.add(frontDecalMesh);
+    this.frontDecalMesh = new THREE.Mesh(this.frontDecalGeo, this.frontDecalMat);
+    this.group.add(this.frontDecalMesh);
 
-    // Back Decal (projected along -Z)
-    const backDecalMat = new THREE.MeshStandardMaterial({
-      map: backTexture,
+    this.backDecalMat = new THREE.MeshStandardMaterial({
       transparent: true,
       roughness: 0.3,
       metalness: 0.05,
@@ -127,135 +97,248 @@ export default function TechBallCanvas({ frontIcon, backIcon, color = '#7C5CFF' 
       polygonOffset: true,
       polygonOffsetFactor: -8
     });
-    const backDecalGeo = new DecalGeometry(
-      mesh,
+    this.backDecalGeo = new DecalGeometry(
+      this.mesh,
       new THREE.Vector3(0, 0, -1.05),
       new THREE.Euler(0, Math.PI, 0),
       decalScale
     );
-    const backDecalMesh = new THREE.Mesh(backDecalGeo, backDecalMat);
-    group.add(backDecalMesh);
+    this.backDecalMesh = new THREE.Mesh(this.backDecalGeo, this.backDecalMat);
+    this.group.add(this.backDecalMesh);
 
-    // Animation & Interactive Mouse / Touch Drag variables
-    let isDragging = false;
-    let previousMousePosition = { x: 0, y: 0 };
-    let targetRotationX = 0.15;
-    let targetRotationY = 0;
-    let rotationVelocityX = 0;
-    let rotationVelocityY = 0;
-    let animationFrameId;
-    let clock = new THREE.Clock();
+    this.startLoop();
+  }
 
+  getTexture(techName) {
+    if (!techName) techName = 'React.js';
+    if (this.textureCache.has(techName)) {
+      return this.textureCache.get(techName);
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    const texture = new THREE.CanvasTexture(canvas);
+    if (this.renderer) {
+      texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    }
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    const svgString = getTechSvg(techName);
+    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+
+    img.onload = () => {
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.drawImage(img, 24, 24, 464, 464);
+      texture.needsUpdate = true;
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+
+    this.textureCache.set(techName, texture);
+    return texture;
+  }
+
+  register(node) {
+    this.init();
+    this.nodes.add(node);
+  }
+
+  unregister(node) {
+    this.nodes.delete(node);
+    if (this.nodes.size === 0) {
+      this.destroy();
+    }
+  }
+
+  startLoop() {
+    if (this.animationFrameId) return;
+    const loop = () => {
+      this.animationFrameId = requestAnimationFrame(loop);
+      this.render();
+    };
+    loop();
+  }
+
+  render() {
+    if (this.nodes.size === 0 || !this.renderer) return;
+    const elapsedTime = this.clock.getElapsedTime();
+
+    for (const node of this.nodes) {
+      if (!node.ctx || !node.canvas) continue;
+
+      // Update node physics / interactive rotation
+      node.update(elapsedTime);
+
+      // Bind front & back textures
+      const frontTex = this.getTexture(node.frontIcon);
+      const backTex = this.getTexture(node.backIcon || node.frontIcon);
+      this.frontDecalMat.map = frontTex;
+      this.backDecalMat.map = backTex;
+
+      // Position group with organic bobbing & rotation
+      this.group.position.y = Math.sin(elapsedTime * 2.0 + node.phaseOffset) * 0.07;
+      this.group.rotation.x = node.currentRotationX;
+      this.group.rotation.y = node.currentRotationY;
+
+      // Render 3D scene to the master WebGL surface
+      this.renderer.render(this.scene, this.camera);
+
+      // Blit to the node's individual 2D canvas
+      const width = node.canvas.width;
+      const height = node.canvas.height;
+      node.ctx.clearRect(0, 0, width, height);
+      node.ctx.drawImage(this.renderer.domElement, 0, 0, width, height);
+    }
+  }
+
+  destroy() {
+    if (this.animationFrameId) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    this.isInitialized = false;
+    this.geometry?.dispose();
+    this.material?.dispose();
+    this.frontDecalGeo?.dispose();
+    this.frontDecalMat?.dispose();
+    this.backDecalGeo?.dispose();
+    this.backDecalMat?.dispose();
+    this.textureCache.forEach((tex) => tex.dispose());
+    this.textureCache.clear();
+    this.renderer?.dispose();
+    this.renderer = null;
+  }
+}
+
+const engine = new TechBallEngine();
+
+export default function TechBallCanvas({ frontIcon, backIcon, color = '#7C5CFF' }) {
+  const canvasRef = useRef(null);
+  const nodeRef = useRef({
+    frontIcon,
+    backIcon,
+    color,
+    phaseOffset: Math.random() * Math.PI * 2,
+    targetRotationX: 0.15,
+    targetRotationY: Math.random() * Math.PI * 2,
+    currentRotationX: 0.15,
+    currentRotationY: 0,
+    rotationVelocityX: 0,
+    rotationVelocityY: 0,
+    isDragging: false,
+    previousMousePosition: { x: 0, y: 0 },
+    canvas: null,
+    ctx: null,
+    update(elapsedTime) {
+      if (!this.isDragging) {
+        this.targetRotationY += 0.028;
+        this.targetRotationX += Math.sin(elapsedTime * 1.2 + this.phaseOffset) * 0.003;
+
+        this.rotationVelocityX *= 0.93;
+        this.rotationVelocityY *= 0.93;
+        this.targetRotationX += this.rotationVelocityX;
+        this.targetRotationY += this.rotationVelocityY;
+      }
+      this.currentRotationX += (this.targetRotationX - this.currentRotationX) * 0.14;
+      this.currentRotationY += (this.targetRotationY - this.currentRotationY) * 0.14;
+    }
+  });
+
+  // Keep nodeRef icon and color synchronized
+  useEffect(() => {
+    nodeRef.current.frontIcon = frontIcon;
+    nodeRef.current.backIcon = backIcon;
+    nodeRef.current.color = color;
+  }, [frontIcon, backIcon, color]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = 110;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.width = `${size}px`;
+    canvas.style.height = `${size}px`;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    nodeRef.current.canvas = canvas;
+    nodeRef.current.ctx = ctx;
+
+    const node = nodeRef.current;
+    engine.register(node);
+
+    // Interactive Drag Listeners
     const onMouseDown = (e) => {
-      isDragging = true;
-      previousMousePosition = { x: e.clientX, y: e.clientY };
+      node.isDragging = true;
+      node.previousMousePosition = { x: e.clientX, y: e.clientY };
     };
 
     const onMouseMove = (e) => {
-      if (!isDragging) return;
-      const deltaX = e.clientX - previousMousePosition.x;
-      const deltaY = e.clientY - previousMousePosition.y;
+      if (!node.isDragging) return;
+      const deltaX = e.clientX - node.previousMousePosition.x;
+      const deltaY = e.clientY - node.previousMousePosition.y;
 
-      targetRotationY += deltaX * 0.022;
-      targetRotationX += deltaY * 0.022;
+      node.targetRotationY += deltaX * 0.022;
+      node.targetRotationX += deltaY * 0.022;
+      node.rotationVelocityX = deltaY * 0.008;
+      node.rotationVelocityY = deltaX * 0.008;
 
-      rotationVelocityX = deltaY * 0.008;
-      rotationVelocityY = deltaX * 0.008;
-
-      previousMousePosition = { x: e.clientX, y: e.clientY };
+      node.previousMousePosition = { x: e.clientX, y: e.clientY };
     };
 
     const onMouseUp = () => {
-      isDragging = false;
+      node.isDragging = false;
     };
 
-    // Touch support
     const onTouchStart = (e) => {
       if (e.touches.length === 1) {
-        isDragging = true;
-        previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        node.isDragging = true;
+        node.previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }
     };
 
     const onTouchMove = (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      const deltaX = e.touches[0].clientX - previousMousePosition.x;
-      const deltaY = e.touches[0].clientY - previousMousePosition.y;
+      if (!node.isDragging || e.touches.length !== 1) return;
+      const deltaX = e.touches[0].clientX - node.previousMousePosition.x;
+      const deltaY = e.touches[0].clientY - node.previousMousePosition.y;
 
-      targetRotationY += deltaX * 0.022;
-      targetRotationX += deltaY * 0.022;
+      node.targetRotationY += deltaX * 0.022;
+      node.targetRotationX += deltaY * 0.022;
+      node.rotationVelocityX = deltaY * 0.008;
+      node.rotationVelocityY = deltaX * 0.008;
 
-      rotationVelocityX = deltaY * 0.008;
-      rotationVelocityY = deltaX * 0.008;
-
-      previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      node.previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     };
 
-    const dom = renderer.domElement;
-    dom.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
-    dom.addEventListener('touchstart', onTouchStart, { passive: true });
+    canvas.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onMouseUp);
 
-    // Animation Loop with increased lively rotation speed
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      const elapsedTime = clock.getElapsedTime();
-
-      // Floating bobbing effect
-      group.position.y = Math.sin(elapsedTime * 2.0) * 0.07;
-
-      // Auto rotation with faster, smooth speed
-      if (!isDragging) {
-        targetRotationY += 0.028; // Increased rotation speed as requested
-        targetRotationX += Math.sin(elapsedTime * 1.2) * 0.003;
-
-        // Decay drag velocity
-        rotationVelocityX *= 0.93;
-        rotationVelocityY *= 0.93;
-        targetRotationX += rotationVelocityX;
-        targetRotationY += rotationVelocityY;
-      }
-
-      // Smooth camera/group interpolation
-      group.rotation.x += (targetRotationX - group.rotation.x) * 0.12;
-      group.rotation.y += (targetRotationY - group.rotation.y) * 0.12;
-
-      renderer.render(scene, camera);
-    };
-
-    animate();
-
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      dom.removeEventListener('mousedown', onMouseDown);
+      engine.unregister(node);
+      canvas.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
-      dom.removeEventListener('touchstart', onTouchStart);
+      canvas.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onMouseUp);
-
-      if (currentMount && renderer.domElement) {
-        currentMount.removeChild(renderer.domElement);
-      }
-      geometry.dispose();
-      material.dispose();
-      frontDecalGeo.dispose();
-      frontDecalMat.dispose();
-      backDecalGeo.dispose();
-      backDecalMat.dispose();
-      frontTexture.dispose();
-      backTexture.dispose();
-      renderer.dispose();
     };
-  }, [frontIcon, backIcon, color]);
+  }, []);
 
   return (
-    <div
-      ref={mountRef}
-      className="w-full h-full cursor-grab active:cursor-grabbing select-none flex items-center justify-center"
+    <canvas
+      ref={canvasRef}
+      className="cursor-grab active:cursor-grabbing select-none block mx-auto"
     />
   );
 }

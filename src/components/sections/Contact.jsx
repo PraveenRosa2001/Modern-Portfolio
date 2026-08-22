@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import emailjs from '@emailjs/browser';
 import {
   Send,
   CheckCircle,
@@ -31,6 +32,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
+  const [errorMessage, setErrorMessage] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = () => {
@@ -67,21 +69,34 @@ export default function Contact() {
 
     setIsSubmitting(true);
     setSubmitStatus(null);
+    setErrorMessage('');
 
-    const endpoint = import.meta.env.VITE_FORM_ENDPOINT;
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_pliri8v';
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
     try {
-      if (endpoint) {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify(formData)
-        });
+      if (serviceId && templateId && publicKey) {
+        // Send email directly to your inbox via EmailJS
+        const templateParams = {
+          name: formData.name,
+          from_name: formData.name,
+          email: formData.email,
+          from_email: formData.email,
+          reply_to: formData.email,
+          subject: formData.subject,
+          message: formData.message,
+          to_name: 'Praveen Dilshan'
+        };
 
-        if (response.ok) {
+        const response = await emailjs.send(
+          serviceId,
+          templateId,
+          templateParams,
+          publicKey
+        );
+
+        if (response.status === 200 || response.text === 'OK') {
           setSubmitStatus('success');
           setFormData({ name: '', email: '', subject: '', message: '' });
           confetti({
@@ -91,20 +106,46 @@ export default function Contact() {
           });
         } else {
           setSubmitStatus('error');
+          setErrorMessage('Failed to send message. Please try again or email directly.');
         }
       } else {
-        // Form simulation if endpoint is not yet defined in env
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setSubmitStatus('success');
-        setFormData({ name: '', email: '', subject: '', message: '' });
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
+        // If template ID or public key is not yet configured in .env
+        const endpoint = import.meta.env.VITE_FORM_ENDPOINT;
+        if (endpoint) {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify(formData)
+          });
+          if (response.ok) {
+            setSubmitStatus('success');
+            setFormData({ name: '', email: '', subject: '', message: '' });
+            confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+          } else {
+            setSubmitStatus('error');
+          }
+        } else {
+          // Simulation fallback with helper warning in console
+          console.info('EmailJS Service ID is set to', serviceId, '- Please add VITE_EMAILJS_TEMPLATE_ID and VITE_EMAILJS_PUBLIC_KEY to .env for live transmission.');
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          setSubmitStatus('success');
+          setFormData({ name: '', email: '', subject: '', message: '' });
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        }
       }
-    } catch {
+    } catch (err) {
+      console.error('Email transmission error:', err);
       setSubmitStatus('error');
+      setErrorMessage(
+        err?.text || err?.message || 'Something went wrong sending your message. Please reach out directly.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -298,7 +339,16 @@ export default function Contact() {
                     {submitStatus === 'error' && (
                       <div className="flex items-center gap-3 p-4 rounded-btn bg-pink/10 border border-pink/30 text-pink text-sm">
                         <AlertCircle className="w-5 h-5 shrink-0" />
-                        <span>Something went wrong sending your message. Please reach out directly to <a href="mailto:rosapraveen1@gmail.com" className="underline font-semibold">rosapraveen1@gmail.com</a>.</span>
+                        <span>
+                          {errorMessage || (
+                            <>
+                              Something went wrong sending your message. Please reach out directly to{' '}
+                              <a href="mailto:rosapraveen1@gmail.com" className="underline font-semibold">
+                                rosapraveen1@gmail.com
+                              </a>.
+                            </>
+                          )}
+                        </span>
                       </div>
                     )}
 
