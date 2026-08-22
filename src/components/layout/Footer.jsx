@@ -55,7 +55,7 @@ export default function Footer() {
         </div>
 
         {/* Right: Back to top button */}
-        <button
+        {/* <button
           type="button"
           onClick={scrollToTop}
           className="group inline-flex items-center gap-2 px-4 py-2 rounded-btn bg-panel border border-panel-brd text-xs font-mono uppercase tracking-wider text-muted hover:text-text hover:border-violet/40 transition-all duration-200 focus-visible:outline-cyan"
@@ -63,7 +63,7 @@ export default function Footer() {
         >
           <span>Back to top</span>
           <ArrowUp className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-1 text-cyan" />
-        </button>
+        </button> */}
       </div>
     </footer>
   );
