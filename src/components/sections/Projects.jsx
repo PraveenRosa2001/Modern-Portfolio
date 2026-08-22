@@ -160,7 +160,7 @@ export default function Projects() {
                         </h3>
 
                         {/* Description */}
-                        <p className="text-text/90 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-4">
+                        <p className="text-text/90 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-8 text-justify">
                           {project.description}
                         </p>
                       </div>

@@ -11,7 +11,7 @@ export const projects = [
     initials: 'AR',
     accentColor: '#7C5CFF',
     description:
-      'A booking platform for a luxury resort covering villas, dining, wellness and gallery sections. Built the complete reservation flow — dates, guest counts, villa and rate plan selection, add-ons, promotional codes, payment confirmation and saved bookings — and structured the service layer for back-end integration before launching to production.',
+      'A booking platform for a luxury resort covering villas, dining, wellness and gallery sections. Built the complete reservation flow - dates, guest counts, villa and rate plan selection, add-ons, promotional codes, payment confirmation and saved bookings and structured the service layer for back-end integration before launching to production.',
     tech: ['ReactJs', 'C#', 'ASP.NET', 'MySQL', 'REST APIs', 'Tailwind CSS'],
     repo: 'https://github.com/PraveenRosa2001/Aviora_Resort',
     live: 'https://aviora-resort.vercel.app/'
