@@ -58,13 +58,13 @@ export const projects = [
     status: 'INTERNAL',
     category: 'industry',
     featured: false,
-    image: '/projects/medicare.png',
+    image: '/projects/medicare.jpg',
     initials: 'MC',
     accentColor: '#FBBF24',
     description:
       'A role-based hospital management system for patients, doctors, administrators and pharmacy staff, secured with token-based access control. Implemented time-slot scheduling, appointment booking, patient registration, treatment records, prescriptions, pharmacy drug allocation, invoice generation and dashboard reporting on daily appointments.',
     tech: ['React.js', 'C#', 'ASP.NET', 'MySQL', 'JWT Auth', 'Material UI', 'Bootstrap', 'Chart.js', 'REST APIs'],
-    repo: '',
+    repo: 'https://github.com/PraveenRosa2001/Medicare',
     live: ''
   },
   {
@@ -75,13 +75,13 @@ export const projects = [
     status: 'COMPLETED',
     category: 'industry',
     featured: false,
-    image: '/projects/eco-bin.png',
+    image: '/projects/eco-bin.jpg',
     initials: 'EB',
-    accentColor: '#4ADE80',
+    accentColor: '#4ADE80', 
     description:
       'Built the mobile application for a smart waste management system that reports bin status in real time. Developed the Flutter front end and part of the Firebase back end, delivering multi-provider authentication with email, Google, Facebook and phone OTP verification, separate resident and administrator views, live fill-level tracking across plastic, paper, organic and glass compartments, Google Maps bin locations with generated collection routes, and push notifications for full-bin alerts.',
     tech: ['Flutter', 'Firebase', 'Google Maps API', 'Arduino', 'Figma', 'REST APIs'],
-    repo: '',
+    repo: 'https://github.com/PraveenRosa2001/EcoBin-Mobile-Application',
     live: ''
   },
   {
