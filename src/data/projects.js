@@ -52,19 +52,19 @@ export const projects = [
   },
   {
     slug: 'medicare',
-    title: 'Medicare — Hospital Management System',
+    title: 'CareSync — Hospital Management System',
     tag: 'Role-Based System',
-    period: '02/2025 – 08/2025',
-    status: 'INTERNAL',
+    period: '06/2026 – 08/2026',
+    // status: 'INTERNAL',
     category: 'industry',
     featured: false,
-    image: '/projects/medicare.jpg',
+    image: '/projects/caresync.jpg',
     initials: 'MC',
     accentColor: '#FBBF24',
     description:
       'A role-based hospital management system for patients, doctors, administrators and pharmacy staff, secured with token-based access control. Implemented time-slot scheduling, appointment booking, patient registration, treatment records, prescriptions, pharmacy drug allocation, invoice generation and dashboard reporting on daily appointments.',
     tech: ['React.js', 'C#', 'ASP.NET', 'MySQL', 'JWT Auth', 'Material UI', 'Bootstrap', 'Chart.js', 'REST APIs'],
-    repo: 'https://github.com/PraveenRosa2001/Medicare',
+    repo: 'https://github.com/PraveenRosa2001/CareSync',
     live: ''
   },
   {
